@@ -27,12 +27,11 @@ daemon_env() {
   mkdir -p /var/run /tmp/.docker /work/docker-exec /run/containerd /work/containerd
 }
 start_containerd() {
-  mkdir -p /work/containerd
-  containerd config default > /work/containerd/config.toml
+  containerd config default > /tmp/containerd-config.toml
   sed 's|root = "/var/lib/containerd"|root = "/var/lib/docker/containerd"|' \
-    /work/containerd/config.toml > /work/containerd/config.toml.tmp
-  mv /work/containerd/config.toml.tmp /work/containerd/config.toml
-  containerd --config /work/containerd/config.toml \
+    /tmp/containerd-config.toml > /tmp/containerd-config.tmp
+  mv /tmp/containerd-config.tmp /tmp/containerd-config.toml
+  containerd --config /tmp/containerd-config.toml \
     --address /run/containerd/containerd.sock > /work/containerd.log 2>&1 &
   wait_for containerd ctr --address /run/containerd/containerd.sock version
 }
