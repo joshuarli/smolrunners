@@ -197,6 +197,7 @@ find /var/lib/docker -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || tr
 pkill -f 'containerd --config' 2>/dev/null || true
 rm -rf /run/containerd/containerd.sock /run/containerd/containerd.sock.ttrpc \
   /run/containerd/containerd-debug.sock /work/dockerd.pid 2>/dev/null || true
+mkdir -p /work/containerd
 start_daemon wipe
 assert_data_root
 [ -z "$(docker ps -aq)" ] || fail 'prior containers appeared after reuse'
