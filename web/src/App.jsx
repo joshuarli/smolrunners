@@ -24,9 +24,9 @@ export default function App() {
       <header class="topbar">
         <a class="brand" href="#/hosts">smolrunners</a>
         <nav>
-          <a classList={{ active: path()[0] === 'hosts' }} href="#/hosts">Hosts &amp; capacity</a>
-          <a classList={{ active: path()[0] === 'profiles' }} href="#/profiles">Profiles</a>
-          <a classList={{ active: path()[0] === 'jobs' && !isJobDetail() }} href="#/jobs">Jobs</a>
+          <a class={{ active: path()[0] === 'hosts' }} href="#/hosts">Hosts &amp; capacity</a>
+          <a class={{ active: path()[0] === 'profiles' }} href="#/profiles">Profiles</a>
+          <a class={{ active: path()[0] === 'jobs' && !isJobDetail() }} href="#/jobs">Jobs</a>
         </nav>
         <span class="source">observations via /api/v1</span>
       </header>
