@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 
 const target = process.env.SMOLRUNNERS_API_URL || 'http://127.0.0.1:8791';
 const proxy = { '/api': { target, changeOrigin: true } };

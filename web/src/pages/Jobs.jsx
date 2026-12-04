@@ -1,20 +1,18 @@
-import { createResource, For, Match, Switch } from 'solid-js';
+import { createMemo, Errored, For, Loading } from 'solid-js';
 
 import { api } from '../api.js';
 import { formatBytes, formatNumber, queueReason, reportRow } from '../observation.js';
 
 export default function Jobs() {
-  const [bundle] = createResource(() => Promise.all([api.jobs(), api.report()]));
+  const bundle = createMemo(() => Promise.all([api.jobs(), api.report()]));
   const jobs = () => bundle()?.[0]?.data?.jobs ?? [];
   const rows = () => bundle()?.[1]?.data?.rows ?? [];
 
   return (
     <>
       <h1>Jobs</h1>
-      <Switch>
-        <Match when={bundle.error}><p class="error">Could not load jobs: {String(bundle.error)}</p></Match>
-        <Match when={bundle.loading && !bundle()}><p class="muted">Loading jobs…</p></Match>
-        <Match when={bundle()}>
+      <Errored fallback={(err) => <p class="error">Could not load jobs: {String(err())}</p>}>
+        <Loading fallback={<p class="muted">Loading jobs…</p>}>
           <table>
             <thead><tr><th>ID</th><th>Name</th><th>State</th><th>Profile</th><th>Queue reason</th><th>Peak CPU</th><th>Peak RAM</th><th>Samples</th></tr></thead>
             <tbody>
@@ -36,8 +34,8 @@ export default function Jobs() {
             </tbody>
           </table>
           <p class="muted">Peaks come from the same <code>/api/v1/jobs/report</code> data that <code>jobs report</code> prints.</p>
-        </Match>
-      </Switch>
+        </Loading>
+      </Errored>
     </>
   );
 }

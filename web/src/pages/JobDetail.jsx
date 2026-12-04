@@ -1,4 +1,4 @@
-import { createEffect, createResource, For, Match, onCleanup, Show, Switch } from 'solid-js';
+import { createEffect, createMemo, Errored, For, Loading, refresh, Show } from 'solid-js';
 
 import { api } from '../api.js';
 import Chart from '../components/Chart.jsx';
@@ -45,24 +45,17 @@ function timeLabel(ms) {
 }
 
 export default function JobDetail(props) {
-  const [bundle, { refetch }] = createResource(() => props.id, loadJob);
-  let pollTimer;
-  const stopPolling = () => {
-    if (pollTimer !== undefined) {
-      clearInterval(pollTimer);
-      pollTimer = undefined;
-    }
-  };
-  createEffect(() => {
-    if (isActive(bundle()?.job?.state)) {
-      if (pollTimer === undefined) {
-        pollTimer = setInterval(() => refetch(), 1000);
-      }
-    } else {
-      stopPolling();
-    }
-  });
-  onCleanup(stopPolling);
+  const bundle = createMemo(() => loadJob(props.id));
+  // While the job is active, quietly re-ask once a second. The apply half's
+  // cleanup stops the timer when the job settles or the page goes away.
+  createEffect(
+    () => isActive(bundle().job?.state),
+    (active) => {
+      if (!active) return undefined;
+      const timer = setInterval(() => refresh(bundle), 1000);
+      return () => clearInterval(timer);
+    },
+  );
   const limits = () => limitsFromProfile(bundle()?.profile);
   const overlays = () => activityOverlays(bundle()?.series ?? []);
   const events = () => lifecycleEvents(bundle()?.job ?? {});
@@ -70,10 +63,8 @@ export default function JobDetail(props) {
 
   return (
     <>
-      <Switch>
-        <Match when={bundle.error}><p class="error">Could not load job: {String(bundle.error)}</p></Match>
-        <Match when={bundle.loading && !bundle()}><p class="muted">Loading job…</p></Match>
-        <Match when={bundle()}>
+      <Errored fallback={(err) => <p class="error">Could not load job: {String(err())}</p>}>
+        <Loading fallback={<p class="muted">Loading job…</p>}>
           <div class="job-head">
             <div>
               <a class="back" href="#/jobs">← jobs</a>
@@ -159,8 +150,8 @@ export default function JobDetail(props) {
           <section class="panel">
             <div class="panel-head"><h2>Lifecycle</h2></div>
             <ul class="timeline">
-              <For each={events()}>{(event) => (
-                <li><span class="mono">{timeLabel(event.at)}</span> <strong>{event.label}</strong> <span class="muted">{event.detail}</span></li>
+              <For each={events()} keyed={(event) => event.label}>{(event) => (
+                <li><span class="mono">{timeLabel(event().at)}</span> <strong>{event().label}</strong> <span class="muted">{event().detail}</span></li>
               )}</For>
             </ul>
           </section>
@@ -168,14 +159,14 @@ export default function JobDetail(props) {
           <section class="panel">
             <div class="panel-head"><h2>Observed activity steps</h2></div>
             <ul class="timeline">
-              <For each={overlays()}>{(overlay) => (
-                <li><span class="mono">{timeLabel(overlay.from)} → {timeLabel(overlay.to)}</span> <strong>{overlay.label}</strong></li>
+              <For each={overlays()} keyed={(overlay) => overlay.from}>{(overlay) => (
+                <li><span class="mono">{timeLabel(overlay().from)} → {timeLabel(overlay().to)}</span> <strong>{overlay().label}</strong></li>
               )}</For>
             </ul>
             <p class="muted">Step bands are inferred from CPU activity samples; authoritative GitHub step times require the REST enrichment path (NE1).</p>
           </section>
-        </Match>
-      </Switch>
+        </Loading>
+      </Errored>
     </>
   );
 }
