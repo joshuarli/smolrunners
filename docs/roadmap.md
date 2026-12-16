@@ -4,7 +4,9 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- **State:** active; smolrunners, PILOT (local pilot preparation delivered; live pilot pending).
+**Owner decision, 2026-12-16: pause independent runner development.** Niceforge owns the active CI-independence path. Verify migration and consolidate needed code/evidence there before considering retirement; do not delete branches, services or history. Existing maintenance and named Niceforge migration needs remain eligible. The historical next steps below are not an independent execution queue.
+
+- **Historical state:** smolrunners, PILOT (local pilot preparation delivered; live pilot pending).
 - **Last accepted revision:** `ef9ea85` is the last explicitly recorded acceptance; later PILOT local evidence is recorded below. Integration branch green status at `800ea9c` is not recorded.
 - **Parked:** D2 on `park/d2` and `park/d2b`: the nested guest lost `/work/containerd` and then `/tmp` after data-root remount; the recorded retry has no explicit retry condition. D2a fixed the private-view prerequisite.
 - **Next:** NE-PILOT requires the owner’s x86_64 host, GitHub App key and disposable private repository; see [pilot runbook](pilot.md). X1-bench follows accepted F2, subject to the execution boundary and performance gates.
